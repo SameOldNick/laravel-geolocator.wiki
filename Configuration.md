@@ -59,7 +59,10 @@ finds the caller:
   `clients.headers.prefix` + the mapping value, normalised to lowercase with `_` replaced by `-`: the
   defaults turn `COUNTRY_CODE` into the header `X-IP2Location-Country-Code`. When the proxy does not use
   a shared prefix, set the prefix to an empty string and put the full header name in the mapping.
-  `clients.headers.fallback_ip` is the address reported when the request carries none.
+  `clients.headers.fallback_ip` is the address reported when the request carries none. The defaults
+  match the `X-IP2Location-*` headers the
+  [IP2Location Caddy Middleware](https://github.com/ip2location/ip2location-caddy) injects, so
+  `GEOLOCATOR_CLIENT=headers` is all that middleware needs — see [Client location](Client-Location).
 
 An application that published the config before these keys existed will not have them in its published
 file, but the package defaults are still merged in, so both keys work without publishing anything.
