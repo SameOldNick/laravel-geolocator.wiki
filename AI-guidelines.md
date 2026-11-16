@@ -7,14 +7,15 @@ guideline is merged into their agent's context and the skill is installed for on
 ## What the guideline covers
 
 The parts that are easy to get wrong: a missing database throwing instead of returning an empty result,
-the aliasing needed when importing the facade and the contract together, the `geolocate` request macro,
-and why `X-Forwarded-For` must not be parsed by hand.
+the aliasing needed when importing the facade and the contract together, the `geolocate` request macro
+and the client locator behind it, and why `X-Forwarded-For` must not be parsed by hand.
 
 ## What the skill covers
 
 The longer material: requirements and setup, reading a result, the failure modes that throw, the
-`geolocate` request macro, testing with `Geolocator::fake()`, custom drivers, the update command and its
-events, and a troubleshooting table.
+`geolocate` request macro, the `ip` and `headers` client locators and their config, testing with
+`Geolocator::fake()` and `ClientLocator::fake()`, custom drivers and client locators, the update command
+and its events, and a troubleshooting table.
 
 Guidelines load upfront while skills load on demand when a task matches, so the split keeps the
 always-on guideline short without losing detail.
