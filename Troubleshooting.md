@@ -29,7 +29,7 @@ Private, reserved and unparseable addresses are not on that list: they are filte
 | Lookups serve the old database after an update                    | a reader opened before the update is still in use                                              | restart that process; workers and Octane drop it on the next job or request                                      |
 | Fake lookups return empty results at random                       | `chanceOfEmpty` is set above 0                                                                 | pass `chanceOfEmpty: 0` — that is the default                                                                    |
 | A fake result is not used by `$request->geolocate()`              | the macro resolves the manager directly, so `Geolocator::fake()` and `ClientLocator::fake()` do not reach it | register the driver the macro should call and point `geolocator.clients.ip.driver` at it, or set `geolocator.client` |
-| A country code returns `null`                                     | it is not in the bundled country list                                                          | `CountryResult::create()` normalises `UK`→`GB`, `EL`→`GR`, `AN`→`CW`, `CS`→`RS`; `CityResult::create()` does not |
+| A country code returns `null`                                     | it is not in the bundled country list                                                          | check the code; `CountryResult::create()` and `CityResult::create()` both normalise `UK`→`GB`, `EL`→`GR`, `AN`→`CW`, `CS`→`RS` before validating |
 
 ## Still stuck
 
