@@ -54,9 +54,30 @@ Geolocator::lookup('192.168.1.1')->hasResults(); // false
 
 An empty result is a normal answer, not an error — check `hasResults()` rather than wrapping the call in a try/catch. Note that it does **not** mean the database is absent: when the file cannot be opened, the lookup throws even for `192.168.1.1`.
 
+## Resolving the client locator
+
+Locating the current request is a separate entry point from locating an address you already have: a
+client locator takes no address and reads the request instead. It has the same shape — a facade, a
+contract, a container alias and a global alias — and lives on its own scoped manager:
+
+```php
+use SameOldNick\Geolocator\Facades\ClientLocator;
+
+ClientLocator::lookup();        // country, city and ASN of the caller
+ClientLocator::lookupCountry(); // country only
+ClientLocator::lookupCity();    // city only
+ClientLocator::lookupAsn();     // ASN only
+```
+
+`app('client-locator')`, `app(SameOldNick\Geolocator\Contracts\ClientLocator::class)` and
+`\ClientLocator` resolve the same manager. Which implementation runs — the request's IP looked up in the
+databases, or headers injected by a proxy — is set by `GEOLOCATOR_CLIENT`. See
+[Client location](Client-Location) for both, and for the `geolocate` macro.
+
 ## Resolving the current request
 
-The package registers a `geolocate` macro on the request:
+The package registers a `geolocate` macro on the request, which delegates to the configured client
+locator:
 
 ```php
 Route::get('/location', function (Illuminate\Http\Request $request) {
@@ -64,14 +85,16 @@ Route::get('/location', function (Illuminate\Http\Request $request) {
 });
 ```
 
-It resolves the client address with `$request->ip()` and falls back to `'0.0.0.0'` when the request carries no address at all. Pass your own default as the first argument, and select an edition or a driver with the other two:
+The first argument is the edition, and the second is the client locator to use. With the default `ip`
+client locator, the address comes from `$request->ip()`; with the `headers` client locator, the result
+comes from headers the proxy injected:
 
 ```php
-$request->geolocate('127.0.0.1');        // custom default address
-$request->geolocate(edition: 'country'); // one edition: all (default), country, city or asn
-$request->geolocate(driver: 'custom');   // a driver other than the configured default
+$request->geolocate('country');         // one edition: all (default), country, city or asn
+$request->geolocate(driver: 'headers'); // a client locator other than the configured default
 ```
 
-The edition picks the method the macro calls, so `edition: 'city'` is `lookupCity()`.
+An unrecognised edition performs the full lookup. There is no default-address argument: to look up a
+specific address, call `Geolocator::lookup($ip)`.
 
 > `X-Forwarded-For` is only consulted when the request comes from a trusted proxy. Configure this with Laravel's `TrustProxies` middleware, otherwise the header is ignored and the proxy's own address is used — and the driver resolves a private address to an empty result.
