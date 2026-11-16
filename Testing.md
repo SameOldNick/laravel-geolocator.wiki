@@ -65,6 +65,55 @@ The fake stays installed for the rest of the test, which is usually what you wan
 Geolocator::swap(app(\SameOldNick\Geolocator\GeolocatorManager::class));
 ```
 
+## Faking the client locator
+
+`Geolocator::fake()` replaces the address lookup. A client locator decides *which* address (or which
+headers) to look up, so faking it is a separate step:
+
+```php
+use SameOldNick\Geolocator\DTOs\CountryResult;
+use SameOldNick\Geolocator\DTOs\LocationResult;
+use SameOldNick\Geolocator\Facades\ClientLocator;
+
+ClientLocator::fake(new LocationResult(
+    ipAddress: '8.8.8.8',
+    country: CountryResult::create('US'),
+    city: null,
+    asn: null,
+));
+
+ClientLocator::lookup()->country?->countryCode;        // 'US'
+ClientLocator::lookupCountry()->city;                  // null — other editions are cleared
+app(\SameOldNick\Geolocator\Contracts\ClientLocator::class)->lookup(); // the same fake
+```
+
+- `lookup()` returns the pinned result as-is; `lookupCountry()`, `lookupCity()` and `lookupAsn()` return
+  it with the editions that were not requested cleared, as the real locators do.
+- `ClientLocator::fake()` with no argument answers every lookup with an empty result for `0.0.0.0`.
+- The fake implements Laravel's `Fake` marker, so `ClientLocator::isFake()` reports it, and
+  `ClientLocator::swap(app(ClientLocatorManager::class))` hands the facade back to the real manager.
+- The fake rebinds the contract only. The concrete `ClientLocatorManager` — and therefore the
+  `geolocate` request macro, which resolves the manager directly — keeps using the configured locator.
+  To cover the macro, register the driver it should call and point the config at it:
+
+```php
+Geolocator::extend('recording', fn () => $recordingDriver);
+config()->set('geolocator.clients.ip.driver', 'recording');
+Geolocator::forgetDrivers();
+```
+
+To exercise the `headers` locator for real, switch the config and send the headers — no fake and no
+database needed:
+
+```php
+config()->set('geolocator.client', 'headers');
+ClientLocator::forgetDrivers();
+
+$response = $this->get('/where-am-i', [
+    'X-IP2Location-Country-Code' => 'US',
+]);
+```
+
 ## Faking a database reader
 
 The fake above replaces the geolocator. To exercise the real ip-location-db driver instead, replace the
