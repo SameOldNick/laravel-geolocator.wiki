@@ -45,8 +45,9 @@ GEOLOCATOR_CLIENT=headers
 ```
 
 The default is `ip`, which is what most applications want. Reach for `headers` when something in front
-of the application has already located the caller — the [IP2Location Caddy module](https://github.com/ip2location/ip2location-caddy),
-a CDN or another reverse proxy — and passes the answer along as request headers.
+of the application has already located the caller — middleware such as the
+[IP2Location Caddy Middleware](https://github.com/ip2location/ip2location-caddy), a CDN or another
+reverse proxy — and passes the answer along as request headers.
 
 ## The IP client locator
 
@@ -74,7 +75,8 @@ GEOLOCATOR_REQUEST_HEADERS_PREFIX=X_IP2LOCATION_
 ```
 
 Use it when the data is already on the request. Nothing is read from disk, so the
-`IPLOCATIONDB_*_PATH` files do not have to exist for these lookups.
+`IPLOCATIONDB_*_PATH` files do not have to exist for these lookups. The default `X-IP2Location-*` header
+names are the ones the IP2Location Caddy Middleware emits, so that setup needs no mapping changes.
 
 A header name is built as `prefix` + the configured mapping, then normalised to lowercase with `_`
 replaced by `-`. With the package defaults, `X_IP2LOCATION_` + `COUNTRY_CODE` therefore matches the
