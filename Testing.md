@@ -121,6 +121,7 @@ reader it opens:
 
 - `SameOldNick\Geolocator\Drivers\Fake\FakeReader` implements the same `Contracts\Reader` interface as the real reader, returns generated records, and supports `mock()` with the same glob and wildcard matching rules as the fake geolocator.
 - The driver resolves each edition's reader from a `Contracts\ReaderProvider`. The shipped providers extend `AbstractReaderProvider`, so binding one of them to a subclass that returns a `FakeReader` is the seam to replace.
+- Do not mock the concrete reader: it is a `readonly` class, so Mockery cannot subclass it. Bind the provider to return a `FakeReader` or another `Contracts\Reader` implementation instead.
 
 ## But a fake is not a fixture
 
